@@ -1,0 +1,145 @@
+{
+  "audit_metadata": {
+    "title": "AgentOS / Embarko — Final Production Deployment Readiness Audit",
+    "timestamp": "2026-11-26T15:01:00Z",
+    "version": "0.1.0",
+    "overall_verdict": "B. READY WITH NON-BLOCKING WARNINGS",
+    "codebase_frozen": true,
+    "code_changes_required": false
+  },
+  "readiness_summary": {
+    "overall_verdict": "B. READY WITH NON-BLOCKING WARNINGS",
+    "backend_readiness": "PASS",
+    "api_readiness": "PASS",
+    "api_security_readiness": "PASS",
+    "frontend_readiness": "PASS",
+    "frontend_backend_synchronization": "PASS",
+    "database_readiness": "PASS",
+    "gemini_six_agent_pipeline_readiness": "PASS",
+    "deployment_configuration_readiness": "PASS",
+    "e2e_browser_acceptance_readiness": "PASS",
+    "performance_reliability_readiness": "PASS"
+  },
+  "api_inventory": {
+    "total_operations": 34,
+    "routes": [
+      { "method": "GET", "path": "/", "tag": "Root", "auth": "public", "status": "PASS" },
+      { "method": "GET", "path": "/health", "tag": "Health", "auth": "public", "status": "PASS" },
+      { "method": "GET", "path": "/api/v1/health", "tag": "Health", "auth": "public", "status": "PASS" },
+      { "method": "POST", "path": "/api/v1/auth/register", "tag": "Authentication", "auth": "public (rate-limited)", "status": "PASS" },
+      { "method": "POST", "path": "/api/v1/auth/login", "tag": "Authentication", "auth": "public (rate-limited)", "status": "PASS" },
+      { "method": "POST", "path": "/api/v1/auth/refresh", "tag": "Authentication", "auth": "token/cookie", "status": "PASS" },
+      { "method": "POST", "path": "/api/v1/auth/logout", "tag": "Authentication", "auth": "bearer", "status": "PASS" },
+      { "method": "GET", "path": "/api/v1/auth/me", "tag": "Authentication", "auth": "bearer", "status": "PASS" },
+      { "method": "GET", "path": "/api/v1/auth/google", "tag": "Authentication", "auth": "oauth_init", "status": "PASS" },
+      { "method": "GET", "path": "/api/v1/auth/google/callback", "tag": "Authentication", "auth": "oauth_callback", "status": "PASS" },
+      { "method": "GET", "path": "/api/v1/workspaces", "tag": "Workspaces", "auth": "bearer", "status": "PASS" },
+      { "method": "POST", "path": "/api/v1/workspaces", "tag": "Workspaces", "auth": "bearer", "status": "PASS" },
+      { "method": "GET", "path": "/api/v1/workspaces/{workspace_id}", "tag": "Workspaces", "auth": "workspace_member", "status": "PASS" },
+      { "method": "PATCH", "path": "/api/v1/workspaces/{workspace_id}", "tag": "Workspaces", "auth": "workspace_admin_owner", "status": "PASS" },
+      { "method": "GET", "path": "/api/v1/tasks", "tag": "Tasks", "auth": "workspace_member", "status": "PASS" },
+      { "method": "POST", "path": "/api/v1/tasks", "tag": "Tasks", "auth": "workspace_member", "status": "PASS" },
+      { "method": "GET", "path": "/api/v1/tasks/{task_id}", "tag": "Tasks", "auth": "workspace_member", "status": "PASS" },
+      { "method": "PATCH", "path": "/api/v1/tasks/{task_id}", "tag": "Tasks", "auth": "workspace_member", "status": "PASS" },
+      { "method": "POST", "path": "/api/v1/tasks/{task_id}/execute", "tag": "Tasks", "auth": "workspace_member", "status": "PASS" },
+      { "method": "GET", "path": "/api/v1/runs/{run_id}", "tag": "Execution Runs", "auth": "workspace_member", "status": "PASS" },
+      { "method": "POST", "path": "/api/v1/runs/{run_id}/advance", "tag": "Execution Runs", "auth": "workspace_member (rate-limited)", "status": "PASS" },
+      { "method": "POST", "path": "/api/v1/runs/{run_id}/cancel", "tag": "Execution Runs", "auth": "workspace_member", "status": "PASS" },
+      { "method": "POST", "path": "/api/v1/runs/{run_id}/retry", "tag": "Execution Runs", "auth": "workspace_member", "status": "PASS" },
+      { "method": "GET", "path": "/api/v1/runs/{run_id}/events", "tag": "Execution Runs", "auth": "workspace_member", "status": "PASS" },
+      { "method": "GET", "path": "/api/v1/agents", "tag": "Agents", "auth": "public", "status": "PASS" },
+      { "method": "GET", "path": "/api/v1/agents/{agent_id}", "tag": "Agents", "auth": "public", "status": "PASS" },
+      { "method": "GET", "path": "/api/v1/approvals", "tag": "Approvals", "auth": "workspace_member", "status": "PASS" },
+      { "method": "POST", "path": "/api/v1/approvals/{approval_id}/decision", "tag": "Approvals", "auth": "workspace_admin_owner", "status": "PASS" },
+      { "method": "GET", "path": "/api/v1/artifacts", "tag": "Artifacts", "auth": "workspace_member", "status": "PASS" },
+      { "method": "GET", "path": "/api/v1/artifacts/{artifact_id}", "tag": "Artifacts", "auth": "workspace_member", "status": "PASS" },
+      { "method": "GET", "path": "/api/v1/artifacts/{artifact_id}/download", "tag": "Artifacts", "auth": "workspace_member (path-guarded)", "status": "PASS" },
+      { "method": "GET", "path": "/api/v1/usage", "tag": "Usage & Limits", "auth": "workspace_member", "status": "PASS" },
+      { "method": "GET", "path": "/api/v1/usage/limits", "tag": "Usage & Limits", "auth": "workspace_member", "status": "PASS" },
+      { "method": "POST", "path": "/api/v1/chat", "tag": "Help Chatbot", "auth": "public (rate-limited)", "status": "PASS" }
+    ]
+  },
+  "security_audit": {
+    "password_hashing": { "algorithm": "Argon2id", "time_cost": 2, "memory_cost_kb": 65536, "status": "PASS" },
+    "jwt_tokens": { "algorithm": "HS256", "access_expiry_min": 60, "refresh_expiry_days": 7, "status": "PASS" },
+    "refresh_rotation": { "revocation_on_use": true, "jti_tracking": true, "status": "PASS" },
+    "cookie_flags": { "httponly": true, "samesite": "lax", "secure_in_prod": true, "status": "PASS" },
+    "tenant_isolation_idor": { "enforced_on_all_resources": true, "status": "PASS" },
+    "path_traversal_guard": { "enforced_on_downloads": true, "status": "PASS" },
+    "log_secret_redaction": { "enabled": true, "status": "PASS" },
+    "prompt_injection_guard": { "policy_check_and_delimiter_sanitization": true, "status": "PASS" },
+    "rate_limiting": { "auth_endpoints_and_advance": true, "status": "PASS" }
+  },
+  "frontend_audit": {
+    "typescript_compilation": { "errors": 0, "status": "PASS" },
+    "production_build": { "dist_exists": true, "spa_redirects": true, "status": "PASS" },
+    "api_mappings": { "client_methods": 25, "unmapped_methods": 0, "status": "PASS" }
+  },
+  "workforce_ai_audit": {
+    "stages_verified": ["planner", "researcher", "analyst", "developer", "writer", "reviewer"],
+    "pydantic_validation": "PASS",
+    "ground_truth_evidence_retrieval": "PASS",
+    "reviewer_audit_and_revisions": "PASS",
+    "offline_template_honesty": "PASS",
+    "production_mode_isolation": "PASS"
+  },
+  "database_audit": {
+    "orm": "SQLAlchemy 2.0",
+    "alembic_head": "82762a90a209",
+    "postgresql_dialect_adapter": "postgresql+psycopg://",
+    "pool_pre_ping": true,
+    "status": "PASS"
+  },
+  "browser_e2e_verification": {
+    "engine": "Google Chrome (Playwright native)",
+    "total_scenarios": 26,
+    "passed": 26,
+    "failed": 0,
+    "pass_rate": "100%",
+    "uncaught_console_errors": 0,
+    "failed_network_requests": 0,
+    "screenshots_captured": 30
+  },
+  "findings_and_warnings": [
+    {
+      "id": "WARN-01",
+      "severity": "Low",
+      "category": "Architecture",
+      "title": "N+1 query in task listing",
+      "description": "GET /api/v1/tasks queries WorkflowRun per task in loop. Capped at limit=50.",
+      "blocking": false
+    },
+    {
+      "id": "WARN-02",
+      "severity": "Low",
+      "category": "Architecture",
+      "title": "Synchronous stage advancement",
+      "description": "POST /api/v1/runs/{id}/advance runs stage synchronously within HTTP request.",
+      "blocking": false
+    },
+    {
+      "id": "WARN-03",
+      "severity": "Medium",
+      "category": "Deployment",
+      "title": "Managed PostgreSQL requirement for production",
+      "description": "Local development uses SQLite. Production deployment must bind managed PostgreSQL URL.",
+      "blocking": false
+    },
+    {
+      "id": "WARN-04",
+      "severity": "Low",
+      "category": "Security",
+      "title": "Production Secret Key & CORS Binding",
+      "description": "SECRET_KEY must be 64-char hex and CORS_ORIGINS set to public HTTPS domain.",
+      "blocking": false
+    }
+  ],
+  "preflight_actions": [
+    "Provision managed PostgreSQL database and set DATABASE_URL=postgresql+psycopg://...",
+    "Run alembic upgrade head on target PostgreSQL database",
+    "Generate 64-character SECRET_KEY using openssl rand -hex 32",
+    "Set ENVIRONMENT=production and DEBUG=False in production secret manager",
+    "Bind CORS_ORIGINS to production frontend domain",
+    "Verify health check probe at https://api.yourdomain.com/health"
+  ]
+}

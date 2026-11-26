@@ -1,0 +1,71 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: agentos-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-agentos_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-agentos_secure_local_dev_pass_2026}
+      POSTGRES_DB: ${POSTGRES_DB:-agentos_db}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-agentos_user} -d ${POSTGRES_DB:-agentos_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: agentos-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    environment:
+      PROJECT_NAME: "AgentOS"
+      ENVIRONMENT: "production"
+      DEBUG: "False"
+      API_V1_STR: "/api/v1"
+      SECRET_KEY: ${SECRET_KEY:-agentos-change-this-to-a-secure-random-64-character-string-in-production}
+      DATABASE_URL: "postgresql+psycopg://${POSTGRES_USER:-agentos_user}:${POSTGRES_PASSWORD:-agentos_secure_local_dev_pass_2026}@postgres:5432/${POSTGRES_DB:-agentos_db}"
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://localhost:80,http://localhost}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_DEFAULT_MODEL: "gemini-2.0-flash"
+      GEMINI_REASONING_MODEL: "gemini-1.5-pro"
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-http://localhost:5173/auth/google/callback}
+      STORAGE_BACKEND: "local"
+      LOCAL_STORAGE_DIR: "/app/storage"
+    volumes:
+      - backend_storage:/app/storage
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request, sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health').getcode() == 200 else 1)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: agentos-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "80:80"
+
+volumes:
+  pgdata:
+  backend_storage:
